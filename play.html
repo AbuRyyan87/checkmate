@@ -771,7 +771,7 @@ function fillAnalysis(){
  b.innerHTML=`<div class="evn"><span>من منظورك</span><b dir="ltr">${mate?'M':(ev>=0?'+':'')+pw(ev)}</b></div><div class="evb"><i style="width:${pc==='w'?pct:pct}%"></i></div><p class="tag">${Math.abs(ev)<50?'الوضع متوازن.':ev>0?'الأفضلية لك.':'الأفضلية للكمبيوتر.'} ${turn===pc?'دورك.':'دور الكمبيوتر.'}</p>
  <span class="lbl2">أفضل البدائل</span><ol class="alts">${res.slice(0,3).map(x=>`<li>${bd(san(x.m,lm))}<span>${fe(x.s)}</span></li>`).join('')}</ol>
  <span class="lbl2">تسلسل النقلات المتوقع</span><div class="pv">${line.join('  ')}</div>`}
-const save=()=>{if(state!=='idle'&&state!=='over'&&state!=='cpu')return;try{state==='over'?localStorage.removeItem('chess-game'):localStorage.setItem('chess-game',JSON.stringify({pc,level,mode,moves:hist.map(h=>uci(h.m))}))}catch(e){}};
+const save=()=>{if(state!=='idle'&&state!=='over'&&state!=='cpu')return;try{state==='over'?localStorage.removeItem('chess-match'):localStorage.setItem('chess-match',JSON.stringify({pc,level,mode,moves:hist.map(h=>uci(h.m))}))}catch(e){}};
 function draw(){save();drawBoard();drawTop();coachCard();drawMoves();clearTimeout(anlT);anlT=setTimeout(fillAnalysis,60)}
 /* input */
 function onSq(s){
@@ -818,10 +818,10 @@ function start(data){
  data=data||{};pc=data.pc==='b'?'b':'w';level=['easy','mid','hard'].includes(data.level)?data.level:'mid';mode=data.mode==='review'?'review':'guided';
  $('lvl-'+level).checked=true;$('clr-'+pc).checked=true;$('md-'+mode).checked=true;$('mdesc').textContent=MDESC[mode];
  reset();hist=[];keys=[key()];legalNow=legal();
- const moves=Array.isArray(data.moves)?data.moves:(pc==='w'?['e2e4','e7e5','g1f3','b8c6']:[]);
+ const moves=Array.isArray(data.moves)?data.moves:[];
  for(const u of moves){const ms=legal(),m=ms.find(x=>uci(x)===u);if(!m)break;hist.push({m,san:san(m,ms),by:turn===pc?'p':'c'});make(m);keys.push(key())}
  startTurn()}
-let saved={};try{saved=JSON.parse(localStorage.getItem('chess-game'))||{}}catch(e){}
+let saved={};try{localStorage.removeItem('chess-game');saved=JSON.parse(localStorage.getItem('chess-match'))||{}}catch(e){}
 start(saved);
 }
 </script>
