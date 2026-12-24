@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كش مات Checkmate | مدرب شطرنج بالعربي</title>
+<meta name="description" content="العب شطرنج ضد الكمبيوتر، والمدرب يوقفك عند الخطأ المهم ويشرح لك السبب والبديل بالعربي وعلى الرقعة. جرّب مجانًا بدون تسجيل.">
+<meta property="og:title" content="كش مات Checkmate | مدرب شطرنج بالعربي"><meta property="og:description" content="العب، والمدرب يشرح لك خطأك على الرقعة.">
+<meta name="robots" content="noindex"><meta property="og:url" content="https://aburyyan87.github.io/checkmate/"><meta property="og:image" content="https://aburyyan87.github.io/checkmate/share.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#0d4543;--sea2:#0a3433;--sea3:#17605c;--ivory:#f3efe3;--paper:#fffefa;--ink:#152726;--mut:#5a6b69;--line:#dcdccd;--amb:#ffc145;--blue:#1f6feb;--red:#d9342b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alexandria","IBM Plex Sans Arabic",sans-serif;font-weight:700;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #6aa5ff;outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:1180px;margin:0 auto;padding-inline:max(4vw,18px)}
+.top{display:flex;align-items:center;gap:12px;padding-block:14px;color:var(--ivory)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:700 24px "Alexandria",sans-serif;margin-inline-end:auto}
+.brand span{line-height:1.15}.brand small{display:block;font-size:14px;color:#b9d0cb}
+.brand i{width:44px;height:44px;border-radius:12px;background:var(--amb);display:grid;place-items:center}
+.brand svg{width:36px;height:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:14px;border:0;background:var(--amb);color:#2d1f00;font-weight:700;font-size:18px;text-decoration:none;cursor:pointer}
+.btn:hover{background:#ffb21d}
+.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.o:hover{background:#ffffff1c}
+.btn.s{min-height:44px;padding:0 16px;font-size:16px}
+.btn:disabled{opacity:.6;cursor:default}
+footer{background:var(--sea2);color:#b9d0cb;font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 24px;padding-block:26px}
+footer a{display:inline-block;padding-block:6px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.hero{color:var(--ivory);padding-bottom:clamp(36px,5vw,72px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(540px,calc(100svh - 190px)));gap:clamp(24px,5vw,72px);align-items:center;padding-top:clamp(10px,2vw,28px)}
+.hero h1{font-size:clamp(31px,4.3vw,54px)}
+.hero p.l{font-size:clamp(17px,1.6vw,20px);color:#d3e2dd;margin:16px 0 24px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.free{font-size:15px;color:#b9d0cb;margin-top:12px}
+.bd{position:relative;aspect-ratio:1;padding:10px;border-radius:14px;background:linear-gradient(145deg,#7a4d2c,#3a2213);box-shadow:inset 0 1px 0 #ffffff40,0 5px 0 #072625}
+.bd>svg{display:block;width:100%;height:100%;border-radius:4px;direction:ltr}
+.pc{overflow:visible}
+.pc *{stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.pc.w *{fill:url(#gw);stroke:#3a2414}.pc.b *{fill:url(#gb);stroke:#0b0a0a}
+.pc .sh{fill:#0000003d;stroke:none}.pc.w .ln{fill:none;stroke:#9a7650}.pc.b .ln{fill:none;stroke:#8b7d72}.pc.w .e{fill:#3a2414;stroke:none}.pc.b .e{fill:#eadbc4;stroke:none}
+.mv{transition:transform .45s cubic-bezier(.2,.7,.3,1)}
+.stp{background:var(--paper);color:var(--ink);border-radius:16px;margin-top:14px;overflow:hidden;box-shadow:0 5px 0 #072625}
+.stp div{display:grid;grid-template-columns:repeat(3,1fr)}
+.stp button{min-height:50px;border:0;background:#e4e8dc;font-weight:700;font-size:16px;cursor:pointer;color:var(--mut)}
+.stp button[aria-pressed=true]{background:none;color:var(--c)}
+.stp button:focus-visible{outline-offset:-4px}
+.stp p{padding:12px 18px 16px;min-height:5.2em}
+.why{background:var(--ivory)}
+.why .in,.who .in{padding-block:clamp(40px,6vw,80px)}
+.why h2,.who h2,.join h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:22px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px clamp(24px,4vw,56px)}
+.feat h3{font-size:21px;margin-bottom:6px}
+.feat p{color:#3d4f4d}
+.feat svg{width:100%;max-width:220px;display:block;border-radius:10px;margin-bottom:16px;direction:ltr}
+.who{background:var(--paper)}
+.who dl{margin:0;display:grid}
+.who dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 32px;padding:20px 0;border-top:2px solid var(--line)}
+.who dt{font:700 22px/1.4 "Alexandria",sans-serif}
+.who dd{margin:0;font-size:18px}
+.join{background:var(--amb);color:#2a1d00}
+.join .in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px clamp(28px,5vw,72px);padding-block:clamp(40px,6vw,80px);align-items:start}
+.join h2{margin-bottom:12px}
+.join p.l{font-size:18px}
+form,.done{background:var(--paper);color:var(--ink);border-radius:20px;padding:clamp(18px,3vw,30px);display:grid;gap:16px}
+label>b,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}
+label small,legend small{font-weight:400;color:var(--mut);font-size:14px}
+input[type=email],input[type=text]{width:100%;min-height:50px;border-radius:12px;border:1.5px solid #b9c2b4;background:#fff;padding:0 14px;color:var(--ink)}
+input[aria-invalid=true]{border-color:var(--red)}
+fieldset{border:0;margin:0;padding:0}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch label{position:relative}
+.ch input{position:absolute;opacity:0;inset:0}
+.ch span{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:#e4e8dc;font-size:16px;cursor:pointer}
+.ch input:checked+span{background:var(--sea);color:#fff}
+.ch input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.ok{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.6}
+.ok input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--sea)}
+form .btn{background:var(--sea);color:#fff}form .btn:hover{background:var(--sea3)}
+.err{color:#b3241c;font-weight:600}
+.err:empty{display:none}
+.done h3{font-size:26px}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:820px){.hero .in,.join .in{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:minmax(0,1fr);gap:26px}.feat div{display:grid;grid-template-columns:96px 1fr;gap:0 16px}.feat svg{grid-row:span 2;margin:0}.who dl div{grid-template-columns:minmax(0,1fr);padding:16px 0}}
+@media(max-width:480px){.cta .btn{flex:1 1 auto;padding:0 16px}.top .btn{display:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".55" stop-color="#f1e4cc"/><stop offset="1" stop-color="#cdb48c"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#625953"/><stop offset=".5" stop-color="#2b2725"/><stop offset="1" stop-color="#0d0c0c"/></linearGradient></defs></svg>
+<div class="hero">
+<header class="in top" style="display:flex"><a class="brand" href="index.html"><i><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#152726"><g transform="rotate(-24 50 60) translate(5 4) scale(.9)"><path d="M31 72c-7-17-8-30 2-34 8-3 14 4 17 10 3-6 9-13 17-10 10 4 9 17 2 34Z"/><path d="M46 7h8v8h8v8h-8v13h-8V23h-8v-8h8Z"/><rect x="30" y="68" width="40" height="9" rx="3.5"/><rect x="24" y="78" width="52" height="10" rx="4"/></g></g></svg></i><span>كش مات<small lang="en">Checkmate</small></span></a></header>
+<main class="in">
+<div><h1>مدرب شطرنج يشرح لك خطأك بالعربي</h1>
+<p class="l">العب ضد الكمبيوتر. عند الخطأ المهم يوقفك المدرب، ويعطيك فرصة ثانية، ثم يريك السبب والبديل على الرقعة نفسها.</p>
+<div class="cta"><a class="btn" href="play.html">العب الآن مجانًا</a></div>
+<p class="free">بدون حساب وبدون تحميل. يعمل على الجوال والكمبيوتر.</p></div>
+<div><div class="bd" id="bd"></div>
+<div class="stp"><div id="tabs" role="group" aria-label="خطوات الشرح"><button aria-pressed="true" style="--c:#7a6040">نقلتك</button><button aria-pressed="false" style="--c:#d9342b">المشكلة</button><button aria-pressed="false" style="--c:#1f6feb">الأفضل</button></div><p id="stx">حرّكت الحصان من f3 إلى g5 لتهاجم. تبدو نقلة قوية.</p></div></div>
+</main></div>
+<section class="why"><div class="in"><h2>تتعلم من مباراتك أنت</h2><div class="feat" id="feat">
+<div data-d="ask"><h3>سؤال قبل الجواب</h3><p>المدرب يسألك أولًا ويعطيك تلميحات متدرجة، فتكتشف النقلة بنفسك.</p></div>
+<div data-d="show"><h3>شرح على الرقعة</h3><p>أسهم تبيّن نقلتك ورد الخصم والبديل، مع جملة قصيرة تقول ماذا خسرت.</p></div>
+<div data-d="again"><h3>تدريب على خطئك</h3><p>بعد المباراة ترجع إلى أهم ثلاث وضعيات أخطأت فيها وتحلّها من جديد.</p></div>
+</div></div></section>
+<section class="who"><div class="in"><h2>لمن هذا المدرب؟</h2><dl>
+<div><dt>مبتدئ يريد أن يتحسن</dt><dd>شرح بكلام بسيط، ودليل مصوّر لحركة القطع وقراءة رموز النقلات، وثلاثة مستويات للكمبيوتر.</dd></div>
+<div><dt>أهل يبحثون عن نشاط مفيد</dt><dd>لعب ضد الكمبيوتر فقط، بدون دردشة وبدون لاعبين غرباء.</dd></div>
+<div><dt>مدرب أو أكاديمية</dt><dd>أداة تدريب بين الحصص. نجهّز طريقة لمتابعة الطلاب، والتسجيل يفتح قريبًا.</dd></div>
+</dl></div></section>
+<section class="join" id="join"><div class="in"><div><h2>هذه نسخة تجريبية</h2><p class="l">اللعبة كاملة ومجانية الآن. تسجيل المهتمين بالنسخة القادمة يفتح قريبًا مع الموقع الرسمي.</p></div><div><a class="btn" style="background:var(--sea);color:#fff" href="play.html">العب الآن</a></div></div></section>
+<footer><div class="in"><span>كش مات 2026</span><a href="play.html">اللعبة</a><a href="privacy.html">الخصوصية</a></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const SH={
+p:'<circle cx="50" cy="30" r="12"/><path d="M36 80C38 64 43 55 46 47h8c3 8 8 17 10 33Z"/><rect x="37" y="42" width="26" height="7" rx="3.5"/>',
+r:'<path d="M35 76l3-32h24l3 32Z"/><path d="M29 18h9v8h6v-8h12v8h6v-8h9v19l-5 7H34l-5-7Z"/><rect x="31" y="70" width="38" height="8" rx="3"/>',
+b:'<path d="M38 80c2-12 6-18 8-24h8c2 6 6 12 8 24Z"/><path d="M50 15c14 11 17 23 11 34H39c-6-11-3-23 11-34Z"/><circle cx="50" cy="11" r="5"/><path class="ln" d="M55 25l-9 12"/><rect x="36" y="49" width="28" height="7" rx="3.5"/>',
+n:'<path d="M66 80H30c0-15 9-23 18-29-5 0-11 2-17 6-6 3-11-3-7-9 6-8 12-16 19-22V14l8 8c15 0 24 15 22 31-2 11-6 19-7 27Z"/><circle class="e" cx="45" cy="32" r="2.8"/><path class="ln" d="M59 27c6 7 8 16 6 27"/>',
+q:'<path d="M30 72L20 33l14 21 1-30 9 28 6-32 6 32 9-28 1 30 14-21-10 39Z"/><circle cx="20" cy="30" r="4.5"/><circle cx="35" cy="21" r="4.5"/><circle cx="50" cy="17" r="4.5"/><circle cx="65" cy="21" r="4.5"/><circle cx="80" cy="30" r="4.5"/><rect x="30" y="68" width="40" height="9" rx="3.5"/>',
+k:'<path d="M31 72c-7-17-8-30 2-34 8-3 14 4 17 10 3-6 9-13 17-10 10 4 9 17 2 34Z"/><path d="M46 7h8v8h8v8h-8v13h-8V23h-8v-8h8Z"/><rect x="30" y="68" width="40" height="9" rx="3.5"/>'};
+
+const pc=(t,c)=>`<svg class="pc ${c}" width="1" height="1" viewBox="0 0 100 100"><ellipse class="sh" cx="50" cy="91" rx="29" ry="4"/>${SH[t]}<rect x="24" y="78" width="52" height="10" rx="4"/></svg>`;
+const sq=(x,y,c)=>`<rect x="${x}" y="${y}" width="1.01" height="1.01" fill="${c}"/>`;
+const arrow=(a,b,c)=>{const[x1,y1]=a.map(v=>v+.5),[x2,y2]=b.map(v=>v+.5),L=Math.hypot(x2-x1,y2-y1),u=(x2-x1)/L,w=(y2-y1)/L,p=x2-u*.48,q=y2-w*.48;return `<g fill="${c}" stroke="${c}" opacity=".9"><line x1="${x1+u*.28}" y1="${y1+w*.28}" x2="${p}" y2="${q}" stroke-width=".19" stroke-linecap="round"/><path stroke="none" d="M${x2-u*.08} ${y2-w*.08}L${p-w*.32} ${q+u*.32}L${p+w*.32} ${q-u*.32}Z"/></g>`};
+const grid=(n,m)=>{let h='';for(let y=0;y<m;y++)for(let x=0;x<n;x++)h+=sq(x,y,(x+y)%2?'#a86d3f':'#ecd5ab');return h};
+const FEN='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/8/PPPP1PPP/RNBQKB1R'.split('/');
+let ps='';FEN.forEach((r,y)=>{let x=0;for(const ch of r){if(+ch)x+=+ch;else{const id=y===6&&x===3?' id="pd"':'';ps+=`<g transform="translate(${x} ${y})"><g class="mv"${id}>${pc(ch.toLowerCase(),ch<'a'?'w':'b')}</g></g>`;x++}}});
+$('bd').innerHTML=`<svg viewBox="0 0 8 8" role="img" aria-label="رقعة تعرض خطأ في تحريك الحصان والنقلة الأفضل">${grid(8,8)}<g id="hl"></g>${ps}<g transform="translate(5 5)"><g class="mv" id="kn">${pc('n','w')}</g></g><g id="ar"></g></svg>`;
+const ST=[['حرّكت الحصان من f3 إلى g5 لتهاجم. تبدو نقلة قوية.',1,0,[[5,5],[6,3],'#8a7460']],['الوزير الأسود يأكل حصانك على g5 بدون مقابل كافٍ. خسرت حوالي 3 نقاط.',1,0,[[3,0],[6,3],'#d9342b']],['ارجع نقلة. حرّك البيدق من d2 إلى d4 لتأخذ مساحة في المركز، والحصان يبقى آمنًا.',0,1,[[3,6],[3,4],'#1f6feb']]];
+const bs=[...$('tabs').children];let cur=0,tm;
+const show=i=>{cur=i;const[t,k,d,a]=ST[i];$('stx').textContent=t;bs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('kn').style.transform=k?'translate(1px,-2px)':'none';$('pd').style.transform=d?'translate(0,-2px)':'none';$('hl').innerHTML=a.slice(0,2).map(p=>sq(p[0],p[1],'#d6e23c88')).join('');$('ar').innerHTML=arrow(...a)};
+bs.forEach((b,i)=>b.addEventListener('click',()=>{clearInterval(tm);show(i)}));show(0);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tm=setInterval(()=>show((cur+1)%3),4200);
+const P=(t,c,x,y)=>`<g transform="translate(${x} ${y})">${pc(t,c)}</g>`,ring=(x,y,c)=>`<circle cx="${x+.5}" cy="${y+.5}" r=".45" fill="none" stroke="${c}" stroke-width=".09"/>`;
+const D={ask:P('q','b',0,0)+P('n','w',2,2)+P('p','w',0,2)+ring(2,2,'#d9342b')+`<g transform="translate(2.550 -.050)"><circle cx=".2" cy=".28" r=".27" fill="#ffc145"/><text x=".2" y=".41" text-anchor="middle" font-size=".4" font-weight="700" fill="#2d1f00">؟</text></g>`,show:P('q','b',0,0)+P('n','w',2,2)+P('p','w',0,2)+arrow([0,0],[2,2],'#d9342b'),again:P('q','b',0,0)+P('n','w',2,2)+P('p','w',0,2)+arrow([2,2],[0,1],'#1f6feb')};
+document.querySelectorAll('#feat>div').forEach(e=>e.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 3 3" aria-hidden="true">${grid(3,3)}${D[e.dataset.d]}</svg>`));
+
+}
+</script></body></html>
