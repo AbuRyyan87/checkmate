@@ -816,7 +816,7 @@ function fillAnalysis(){
  b.innerHTML=`<div class="evn"><span>من منظورك</span><b dir="ltr">${mate?'M':(ev>=0?'+':'')+pw(ev)}</b></div><div class="evb"><i style="width:${pc==='w'?pct:pct}%"></i></div><p class="tag">${Math.abs(ev)<50?'الوضع متوازن.':ev>0?'الأفضلية لك.':'الأفضلية للكمبيوتر.'} ${turn===pc?'دورك.':'دور الكمبيوتر.'}</p>
  <span class="lbl2">أفضل البدائل</span><ol class="alts">${res.slice(0,3).map(x=>`<li>${bd(san(x.m,lm))}<span>${fe(x.s)}</span></li>`).join('')}</ol>
  <span class="lbl2">تسلسل النقلات المتوقع</span><div class="pv">${line.join('  ')}</div>`}
-const save=()=>{if(state!=='idle'&&state!=='over'&&state!=='cpu')return;try{state==='over'?localStorage.removeItem('chess-match'):localStorage.setItem('chess-match',JSON.stringify({pc,level,mode,moves:hist.map(h=>uci(h.m))}))}catch(e){}};
+const save=()=>{if(state!=='idle'&&state!=='over'&&state!=='cpu')return;try{state==='over'?localStorage.removeItem('chess-match'):localStorage.setItem('chess-match',JSON.stringify(matchData()))}catch(e){}};
 function draw(){save();drawBoard();drawTop();coachCard();drawMoves();clearTimeout(anlT);anlT=setTimeout(fillAnalysis,60)}
 /* input */
 function onSq(s){
@@ -861,12 +861,16 @@ const parts=x=>{if(x[0]==='O')return[[x,x==='O-O'?'تبييت قصير':'تبي�
 const showEx=x=>{$('exs').innerHTML=EX.map(e=>`<button data-x="${e}" aria-pressed="${e===x}">${e}</button>`).join('');$('big').innerHTML=parts(x).map(([c,t])=>`<div><b>${c}</b><span>${t}</span></div>`).join('');$('say').innerHTML=sanAr(x)};
 $('exs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){showEx(b.dataset.x);document.querySelector('#exs [aria-pressed=true]').focus()}});showEx('Bxc6+');
 $('ng').innerHTML=[['best','أفضل نقلة في الوضعية'],['good','جيدة وقريبة جدًا من الأفضل'],['inac','غير دقيقة، كان في خيار أفضل'],['mis','خطأ يعطي الخصم أفضلية'],['blun','خطأ فادح يخسر قطعة أو المباراة']].map(([k,t])=>`<div><em class="k-${k}">${SYM[k]}</em><span>${t}</span></div>`).join('');
+// A player move keeps its grade, explanation and options, so reopening the page loses nothing.
+function matchData(){return{pc,level,mode,moves:hist.map(h=>uci(h.m)),info:hist.map(e=>e.by==='p'&&e.r&&e.A?{r:e.r,a:e.A.map(x=>[uci(x.m),x.s])}:0),st:ST,hu:hintsUsed}}
 function start(data){
  data=data||{};pc=data.pc==='b'?'b':'w';level=['easy','mid','hard'].includes(data.level)?data.level:'mid';mode=data.mode==='review'?'review':'guided';
  $('lvl-'+level).checked=true;$('clr-'+pc).checked=true;$('md-'+mode).checked=true;$('mdesc').textContent=MDESC[mode];
- reset();hist=[];keys=[key()];legalNow=legal();
+ reset();hist=[];keys=[key()];legalNow=legal();if(data.st&&data.st.moments>=0&&data.st.solved>=0)ST={moments:+data.st.moments,solved:+data.st.solved};if(data.hu>0)hintsUsed=+data.hu;
  const moves=Array.isArray(data.moves)?data.moves:[];
- for(const u of moves){const ms=legal(),m=ms.find(x=>uci(x)===u);if(!m)break;hist.push({m,san:san(m,ms),by:turn===pc?'p':'c'});make(m);keys.push(key())}
+ for(const u of moves){const ms=legal(),m=ms.find(x=>uci(x)===u);if(!m)break;const e={m,san:san(m,ms),by:turn===pc?'p':'c'},z=Array.isArray(data.info)?data.info[hist.length]:0;
+  if(e.by==='p'&&z&&z.r&&z.r.best&&Array.isArray(z.a)&&GR.some(x=>x.k===z.r.grade)){const L=z.a.map(([u,s])=>({m:ms.find(x=>uci(x)===u),s})),b=ms.find(x=>same(x,z.r.best));if(b&&L.length&&L.every(x=>x.m&&Number.isFinite(x.s)))Object.assign(e,{r:{...z.r,best:b},grade:z.r.grade,A:L,pos:snap()})}
+  hist.push(e);make(m);keys.push(key())}
  startTurn()}
 let saved={};try{localStorage.removeItem('chess-game');saved=JSON.parse(localStorage.getItem('chess-match'))||{}}catch(e){}
 start(saved);
