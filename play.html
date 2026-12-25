@@ -629,7 +629,14 @@ function undo(){
  if(inMoment()){toPre();mo=null;arrows=[];hintStep=0;busy=false;state='idle';draw();return}
  if(!((state==='idle'&&!busy)||state==='over'))return;if(!hist.some(h=>h.by==='p'))return;
  while(hist.length){const h=hist.pop();unmake(h.m);keys.pop();if(h.by==='p')break}startTurn()}
-function stop(){if(state==='idle'&&!busy&&hist.some(h=>h.by==='p')){over={t:'stop'};state='over';A=null;draw()}}
+// The game can be ended at any point it waits for the player: their turn, a coaching moment, a replayed move or a drill.
+const canStop=()=>inMoment()||(state==='idle'&&!busy||state==='view'&&viewRet==='idle'||!!mo&&mo.post&&mo.retState==='idle')&&hist.some(h=>h.by==='p');
+function stop(){
+ if(!canStop())return;clearTimeout(demoT);
+ if(inMoment()){cleanupTemp();if(!mo.applied){make(mo.e.m);keys.push(key());hist.push(mo.e)}} // the graded move stays, so the review covers it
+ else if(state==='view')backToLive();
+ else if(mo){cleanupTemp();restoreCopy(mo.ret)}
+ mo=null;sel=null;arrows=[];hintStep=0;busy=false;legalNow=legal();over=gameOver()||{t:'stop'};state='over';A=null;draw()}
 function newGame(){if(busy&&state!=='idle')return;cleanupTemp();mo=null;liveSnap=null;reset();hist=[];keys=[key()];sel=null;hintsUsed=0;ST={moments:0,solved:0};startTurn()}
 function act(a){wake();tipS=null;
  const F={hint,retry,why:showWhy,cont:contOrig,orig:contOrig,adopt,alt:showAlt,back:backFromDrill,live:backToLive,vprev:()=>viewAt(viewIdx-1),vnext:()=>viewAt(viewIdx+1),new:newGame,undo,stop,worst:()=>{const l=mistakes();if(l.length)drillPost(l[0].e)}};
@@ -803,7 +810,7 @@ function drawCaps(){const cc=opp(pc),mine=capsOf(cc),his=capsOf(pc),d=Math.round
  const f=(x,c,adv)=>x.o.map((t,i)=>(i&&t!==x.o[i-1]?'<span class="gap"></span>':'')+pieceSvg(t,c)).join('')+(adv>0?`<b>+${adv}</b>`:'');
  const put=(id,x,c,adv,e)=>{const el=$(id);el.classList.toggle('none',!x.o.length);el.innerHTML=x.o.length?f(x,c,adv):`<span class="ce">${e}</span>`};put('capBot',mine,cc,d,'لم تأكل أي قطعة بعد');put('capTop',his,pc,-d,'لم يأكل أي قطعة بعد');$('avBot').className='av '+pc;$('avBot').innerHTML=pieceSvg('k',pc)}
 function drawTop(){drawCaps();
- const cc=opp(pc);$('avTop').className='av '+cc;$('avTop').innerHTML=pieceSvg('k',cc);$('tbl').textContent=`· ${LVL[level]}`;{const ok=((state==='idle'&&!busy)||state==='over')&&hist.some(h=>h.by==='p');$('undoB').disabled=!ok&&!inMoment();$('stopB').disabled=!ok||state==='over'}
+ const cc=opp(pc);$('avTop').className='av '+cc;$('avTop').innerHTML=pieceSvg('k',cc);$('tbl').textContent=`· ${LVL[level]}`;{const ok=((state==='idle'&&!busy)||state==='over')&&hist.some(h=>h.by==='p');$('undoB').disabled=!ok&&!inMoment();$('stopB').disabled=!canStop()}
  const tr=['moment','drill','drillok','why','whyshow','whyalt'].includes(state);
  const [c,t]=state==='cpu'?['cpu','الكمبيوتر يفكّر']:state==='idle'?(busy?['cpu','المدرب يحلّل']:['you','دورك']):tr?['train','لحظة تدريب']:state==='view'?['view','مراجعة']:['','انتهت المباراة'];
  $('tbs').className='turn '+c;$('tbst').textContent=t}
