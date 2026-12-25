@@ -105,10 +105,22 @@ em[class^=k-]{font:700 13px/1.6 "IBM Plex Sans Arabic",sans-serif;padding:0 7px;
 .mtag.up::after{bottom:-5px}
 .mtag.dn::after{top:-5px}
 #arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#c3,#o3{position:absolute;inset:0;width:100%;height:100%}
+#c3{border-radius:14px;touch-action:pan-y;cursor:pointer;outline:0}
+#o3{pointer-events:none;z-index:5}
+#o3 .bdg{top:0;left:0;right:auto;border:0;pointer-events:auto;min-width:28px;height:28px;font-size:14px}
+#o3 .bdg::after{inset:-9px}
+.bw.d3{aspect-ratio:1/.93;padding:0;background:#0a2b2d;border-radius:14px;box-shadow:0 14px 34px #03191880}
+.bw.d3.trn{box-shadow:0 0 0 4px var(--amb),0 14px 34px #03191880}
+.bw.d3.vw{box-shadow:0 0 0 4px #8fb8ff}
+.bw.d3 .bi{box-shadow:none}
+.bw.d3 #board{opacity:0;pointer-events:none}
+.bw.d3 #arr{display:none}
 .tip2{position:absolute;z-index:7;width:min(92%,350px);direction:rtl;text-align:start;background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 14px 36px #03191899;font-size:14px;line-height:1.55}
 .tip2::after{content:"";position:absolute;left:calc(var(--tx) - 8px);width:16px;height:16px;background:var(--paper);transform:rotate(45deg)}
 .tip2.below{width:calc(100% + 2*clamp(6px,1.7cqi,13px));padding:12px 14px}.tip2.below .xr{padding:5px 0}
 .tip2.below .lg{display:none}
+.bw.d3 .tip2.below{width:calc(100% - 24px);margin-inline:12px}
 .tip2.below:has(.lg) .xr>b.me::after,.tip2.below:has(.lg) .xr>b.good::after{content:"";display:block;width:26px;height:4px;border-radius:2px;background:#b19b85}
 .tip2.below:has(.lg) .xr>b.good::after{background:#3d8bff}
 .tip2.side{padding:18px 20px;font-size:15px}.tip2.side::after{left:auto;right:-7px;top:calc(var(--ty) - 8px)}
@@ -248,9 +260,10 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 .join{grid-column:1/-1;margin:0}.join a{text-decoration:none}
 .note{grid-column:1/-1;font-size:14px;color:#a9c4be;margin:0}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,640px);gap:14px}.panel{flex-basis:auto}.ml{flex:none;max-height:260px;min-height:96px}.anl{min-height:96px}.pcs{grid-template-columns:repeat(2,minmax(0,1fr))}.dec .in{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){header{padding-block:8px;gap:8px}header p,.hb span{display:none}.hb{padding:0 11px}.hb.nw span{display:inline}a.hb{display:none}.logo{width:40px;height:40px}.wrap{padding-inline:12px}.colR{gap:8px}.av{width:40px;height:40px}.pb .btn{padding:0 11px}.cb{padding:12px 14px 14px}.acts .btn{flex:1 1 auto;padding:0 10px}.pcs{gap:10px}.pcs article{grid-template-columns:minmax(0,1fr);padding:14px;align-items:start;align-content:start}.pcs h3{font-size:19px}.ask .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.bw.d3{width:auto;margin-inline:-12px;border-radius:0}.bw.d3 #c3{border-radius:0}header{padding-block:8px;gap:8px}header p,.hb span{display:none}.hb{padding:0 11px}.hb.nw span{display:inline}a.hb{display:none}.logo{width:40px;height:40px}.wrap{padding-inline:12px}.colR{gap:8px}.av{width:40px;height:40px}.pb .btn{padding:0 11px}.cb{padding:12px 14px 14px}.acts .btn{flex:1 1 auto;padding:0 10px}.pcs{gap:10px}.pcs article{grid-template-columns:minmax(0,1fr);padding:14px;align-items:start;align-content:start}.pcs h3{font-size:19px}.ask .in{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.evb i,.sq.mated .pc{transition:none}.turn.cpu i,.sq.hint::before{animation:none}}
 </style>
+<script src="board3d.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -270,6 +283,7 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 <div class="tb"><div class="av" id="avTop"></div><div class="tbn"><b>الكمبيوتر <span id="tbl"></span></b><div class="caps" id="capTop" aria-label="القطع التي أكلها الكمبيوتر"></div></div><span class="turn" id="tbs"><i></i><span id="tbst"></span></span></div>
 <div class="bw" id="bw"><div class="bi">
 <div id="board" role="group" aria-label="رقعة الشطرنج"></div>
+<canvas id="c3" hidden></canvas><div id="o3"></div>
 <svg id="arr" viewBox="0 0 8 8" aria-hidden="true"></svg>
 <div class="tip2" id="tip" role="dialog" aria-label="شرح النقلة" hidden></div>
 <div class="mtag" id="mtag" hidden></div>
@@ -301,10 +315,13 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 <label><input type="radio" name="lvl" id="lvl-easy" value="easy"><span>سهل</span></label>
 <label><input type="radio" name="lvl" id="lvl-mid" value="mid"><span>متوسط</span></label>
 <label><input type="radio" name="lvl" id="lvl-hard" value="hard"><span>صعب</span></label></div></fieldset>
-<fieldset><legend>شكل الرقعة</legend><div class="seg">
-<label><input type="radio" name="brd" id="brd-wood" value="wood" checked><span><i style="--a:#a86d3f;--b:#ecd5ab"></i>خشب</span></label>
-<label><input type="radio" name="brd" id="brd-sea" value="sea"><span><i style="--a:#5f9a93;--b:#eef0e2"></i>بحري</span></label>
-<label><input type="radio" name="brd" id="brd-stone" value="stone"><span><i style="--a:#9b9a9c;--b:#eceae6"></i>رخام</span></label></div></fieldset>
+<fieldset><legend>العرض</legend><div class="seg">
+<label><input type="radio" name="vw" id="vw-3" value="3" checked><span>ثلاثي الأبعاد</span></label>
+<label><input type="radio" name="vw" id="vw-2" value="2"><span>مسطّح</span></label></div></fieldset>
+<fieldset><legend>عالم اللعب</legend><div class="seg">
+<label><input type="radio" name="brd" id="brd-wood" value="wood" checked><span><i style="--a:#a86d3f;--b:#ecd5ab"></i>القصر</span></label>
+<label><input type="radio" name="brd" id="brd-sea" value="sea"><span><i style="--a:#5f9a93;--b:#eef0e2"></i>الواحة</span></label>
+<label><input type="radio" name="brd" id="brd-stone" value="stone"><span><i style="--a:#9b9a9c;--b:#eceae6"></i>الجليد</span></label></div></fieldset>
 <fieldset><legend>لونك في المباراة الجديدة</legend><div class="seg">
 <label><input type="radio" name="clr" id="clr-w" value="w"><span>الأبيض</span></label>
 <label><input type="radio" name="clr" id="clr-b" value="b"><span>الأسود</span></label></div></fieldset>
@@ -524,7 +541,9 @@ const he=s=>s.replace(/^تكسب/,'يكسب').replace(/^تأخذ/,'يأخذ').re
 function knock(c,out,t,cap){const hit=(at,f0,f1,v)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+.07);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+.003);g.gain.exponentialRampToValueAtTime(.0001,at+.13);o.connect(g).connect(out);o.start(at);o.stop(at+.14);
  const n=Math.floor(c.sampleRate*.03),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;const s=c.createBufferSource(),q=c.createBiquadFilter(),h=c.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=1900;q.Q.value=.8;h.gain.value=v;s.connect(q).connect(h).connect(out);s.start(at)};
  if(cap){hit(t,900,420,.62);hit(t+.055,640,300,.56)}else hit(t,760,380,.7)}
-function tone(cap){if(!snd||!ac)return;const c=ac,at=Date.now(),play=()=>{if(c.state==='running'&&Date.now()-at<500)try{knock(c,c.destination,c.currentTime+.005,cap)}catch(e){}};if(c.state==='running')play();else try{c.resume().then(play,()=>{})}catch(e){}}
+// Short musical cues for the 3D view.
+function chime(k){if(!snd||!ac||ac.state!=='running')return;const N={best:[[1175,0],[1568,.08],[2093,.16]],check:[[392,0],[370,.12]],win:[[784,0],[988,.13],[1175,.26],[1568,.4],[1568,.62]],lose:[[440,0],[370,.2],[294,.42]],intro:[[523,0],[784,.16]]}[k]||[];try{const d=k==='win'||k==='lose'?.9:.02;for(const[f,at]of N){const t=ac.currentTime+at+d,o=ac.createOscillator(),g=ac.createGain();o.type=k==='check'||k==='lose'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.26,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.52)}}catch(e){}}
+function tone(cap,now){if(V3&&!now)return void setTimeout(()=>tone(cap,1),cap?390:330);if(!snd||!ac)return;const c=ac,at=Date.now(),play=()=>{if(c.state==='running'&&Date.now()-at<500)try{knock(c,c.destination,c.currentTime+.005,cap)}catch(e){}};if(c.state==='running')play();else try{c.resume().then(play,()=>{})}catch(e){}}
 // Called on every tap. iOS stops the audio engine after a call, a lock or an app switch, so resume it, and rebuild it if it stays stopped.
 let acTry=0;
 function wake(){if(!snd)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -557,12 +576,12 @@ function playerMoveLive(m,noMoment){
  const e={m,san:r.san,by:'p',grade:r.grade,r,pos:pre,A:AA};hist.push(e);
  if(mode==='guided'&&!noMoment&&r.kind&&legal().length){mo={e,post:false,applied:true};state='moment';tries=0;hintStep=0;arrows=[];busy=false;draw();return}
  goComputer()}
-function goComputer(){tipS=null;state='cpu';busy=true;arrows=[];hintStep=0;draw();setTimeout(()=>{const ms=legal();if(!ms.length){startTurn();return}const m=compChoose(),s=san(m,ms);make(m);keys.push(key());anim=m;tone(!!m.c);hist.push({m,san:s,by:'c'});startTurn()},450)}
+function goComputer(){tipS=null;state='cpu';busy=true;arrows=[];hintStep=0;draw();setTimeout(()=>{const ms=legal();if(!ms.length){startTurn();return}const m=compChoose(),s=san(m,ms);make(m);keys.push(key());anim=m;tone(!!m.c);hist.push({m,san:s,by:'c'});startTurn()},V3?680:450)}
 function startTurn(){
  tipS=null;legalNow=legal();over=gameOver();hintStep=0;arrows=[];sel=null;
  if(over){state='over';busy=false;A=null;draw();return}
  if(turn!==pc){goComputer();return}
- state='idle';busy=true;A=null;draw();setTimeout(()=>{A=analyse(3);busy=false;draw()},180)}
+ state='idle';busy=true;A=null;draw();setTimeout(()=>{A=analyse(3);busy=false;draw()},V3?640:180)}
 function toPre(){clearTimeout(demoT);cleanupTemp();if(mo.post)restoreCopy(mo.e.pos);else if(mo.applied){hist.pop();unmake(mo.e.m);keys.pop();mo.applied=false}A=mo.e.A;legalNow=legal();sel=null}
 function retry(){toPre();state='drill';hintStep=0;mo.fail=null;mo.try=null;arrows=[];draw()}
 function onDrillMove(m){
@@ -674,6 +693,16 @@ function coachCard(){
  const c=$('coach');c.className='coach '+cls;$('ctag').innerHTML=tag;$('ctitle').innerHTML=title;$('ctext').innerHTML=text;$('cacts').innerHTML=acts}
 /* board */
 const vpos=s=>{const r=s>>4,f=s&7;return pc==='w'?[f,r]:[7-f,7-r]};
+/* 3D view: draws the same position. The flat board stays underneath for keyboard and screen readers. */
+let V3=null,mOver='';
+const anchor=(s,h)=>{if(!V3){const[x,y]=vpos(s),z=$('board').clientWidth/8;return[(x+.5)*z,(y+.5)*z,z/2]}const c=B[s],[x,y]=V3.px(s,h===undefined?0:c?V3.height(typ(c)):0);return[x,y,0]};
+function sync3(o){if(!V3)return;const bd=[];for(let q=0;q<120;q++){if(q&0x88){q+=7;continue}if(B[q])bd.push([q,col(B[q]),typ(B[q])])}V3.sync({board:bd,me:pc,anim,sel,...o})}
+function view3(on){if(on===!!V3)return;const c=$('c3');
+ if(on){if(!window.Board3D)return;$('bw').classList.add('d3');c.hidden=false;try{V3=Board3D.create(c,$('o3'),{theme:document.documentElement.dataset.board||'wood',tap:onSq,sound:chime,onmove:()=>{if(!$('mtag').hidden)placeMate()},lost:()=>{V3=null;flat3();draw()}})}catch(e){V3=null;flat3()}}
+ else{V3.stop();V3=null;flat3()}
+ $('vw-'+(V3?3:2)).checked=true;draw()}
+function flat3(){const c=$('c3'),n=c.cloneNode();n.hidden=true;c.replaceWith(n);$('bw').classList.remove('d3')}
+$('o3').addEventListener('click',e=>{if(e.target.closest('.bdg')){wake();tipS=tipS&&tipS.k==='g'?null:{k:'g'};drawBoard()}});
 function arrowSvg(a){
  const[x1,y1]=vpos(a.f).map(v=>v+.5),[x2,y2]=vpos(a.t).map(v=>v+.5),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux;
  const sx=x1+ux*.28,sy=y1+uy*.28,bx=x2-ux*.48,by=y2-uy*.48,tx=x2-ux*.08,ty=y2-uy*.08;
@@ -723,20 +752,20 @@ function tipData(){
  const h=`${X}<div class="tt warn">قطعة مهددة</div><p>${NAME[typ(p)]} ${on(q)} مهدد من ${at.map(x=>`${NAME[typ(B[x])]} ${on(x)}`).join(' و')}.</p><p>${!df.length?'ما في قطعة تحميه، فالخصم يقدر ياخذه ببلاش.':minA<v?'محمي، لكن المهاجم أرخص منه، فالتبادل خسارة لك.':'محمي حاليًا.'}</p><p class="tm">الحل: حرّكه، أو احمِه، أو سدّ طريق المهاجم.</p>`;
  return{s:q,h,ar:at.map(x=>({f:x,t:q,c:'#ef4136'}))}}
 function placeTip(d){const el=$('tip'),was=!el.hidden;if(!d){el.hidden=true;return}el.innerHTML=d.h;el.hidden=false;
- const W=el.parentElement.clientWidth,sz=W/8,[vx,vy]=vpos(d.s);
+ const W=el.parentElement.clientWidth,Hb=el.parentElement.clientHeight,[ax,ay]=anchor(d.s);
  el.style.width='';if(innerWidth<=900){/* stacked layout: sits under the board, tail on the piece's column */
-  const pad=(el.closest('.bw').clientWidth-W)/2;el.className='tip2 dn below';el.style.left=-pad+'px';el.style.top=W+pad+14+'px';el.style.setProperty('--tx',Math.max(18,Math.min(W-6,(vx+.5)*sz+pad))+'px');
+  const pad=(el.closest('.bw').clientWidth-W)/2;el.className='tip2 dn below';el.style.left=-pad+'px';el.style.top=Hb+pad+14+'px';el.style.setProperty('--tx',Math.max(18,Math.min(W-6,ax+pad))-(V3?12:0)+'px');
   if(!was){const b=el.getBoundingClientRect().bottom+12-innerHeight,t=el.closest('.bw').getBoundingClientRect().top-6;if(b>0||t<0)scrollBy({top:t<0?t:Math.min(b,t),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
   return}
  /* laptop: beside the board, over the coach column, tail on the piece's row */
  const bw=el.closest('.bw').getBoundingClientRect(),bi=el.parentElement.getBoundingClientRect(),cl=document.querySelector('.colL').getBoundingClientRect();
  el.className='tip2 side';el.style.width=cl.width+'px';el.style.left=cl.left-bi.left+'px';
- const hh=el.offsetHeight,cy=(vy+.5)*sz,top=Math.max(bw.top-bi.top,Math.min(bw.bottom-bi.top-hh,cy-hh/2));
+ const hh=el.offsetHeight,cy=ay,top=Math.max(bw.top-bi.top,Math.min(bw.bottom-bi.top-hh,cy-hh/2));
  el.style.top=top+'px';el.style.setProperty('--ty',Math.max(20,Math.min(hh-20,cy-top))+'px')}
 function placeMate(){const el=$('mtag');if(state!=='over'||!over||over.t!=='mate'){el.hidden=true;return}
- const ks=K[turn],win=turn!==pc,W=el.parentElement.clientWidth,sz=W/8,[vx,vy]=vpos(ks),up=vy>0;
+ const ks=K[turn],win=turn!==pc,W=el.parentElement.clientWidth,sz=V3?0:W/8,[vx,vy]=vpos(ks),up=V3?true:vy>0,[ax,ay]=anchor(ks,1);
  el.className='mtag '+(win?'win ':'lose ')+(up?'up':'dn');el.textContent=win?'كش مات! فزت':'كش مات';el.hidden=false;
- const w=el.offsetWidth,cx=Math.max(w/2+4,Math.min(W-w/2-4,(vx+.5)*sz));el.style.left=cx+'px';el.style.top=(up?vy*sz-el.offsetHeight-6:(vy+1)*sz+6)+'px'}
+ const w=el.offsetWidth,cx=Math.max(w/2+4,Math.min(W-w/2-4,ax));el.style.left=cx+'px';el.style.top=(V3?Math.max(4,ay-el.offsetHeight-4):up?vy*sz-el.offsetHeight-6:(vy+1)*sz+6)+'px'}
 function drawBoard(){
  let h='';const lm=lastMove(),ck=inCheck()?K[turn]:-1;
  const tg=sel!==null?legalNow.filter(m=>m.f===sel):[];
@@ -751,12 +780,14 @@ function drawBoard(){
   const co=(vf===0?`<span class="co r">${8-r}</span>`:'')+(vr===7?`<span class="co f">${FILES[f]}</span>`:'');
   const bg=s===bs?`<span class="bdg k-${lp.grade}" title="اضغط للشرح">${SYM[lp.grade]}</span>`:'';
   h+=`<button class="${cl}" data-s="${s}" aria-label="${sqn(s)}${c?' '+NAME[typ(c)]:''}">${co}${c?pieceSvg(typ(c),col(c)):''}${bg}</button>`}
- $('board').innerHTML=h;let td=tipS?tipData():null;if(!td)tipS=null;$('arr').innerHTML=[...arrows,...(td?td.ar:[])].map(arrowSvg).join('');placeTip(td);placeMate();
- if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ $('board').innerHTML=h;let td=tipS?tipData():null;if(!td)tipS=null;$('arr').innerHTML=[...arrows,...(td?td.ar:[])].map(arrowSvg).join('');
+ const over3=state==='over'&&over&&over.t==='mate';sync3({last:lm?[lm.f,lm.t]:[],moves:tg.map(m=>({t:m.t,c:!!m.c})),hint:hf,chk:ck,thr,arrows:[...arrows,...(td?td.ar:[])].map(a=>({f:a.f,t:a.t,c:a.c})),badge:bs>=0?{s:bs,grade:lp.grade,sym:SYM[lp.grade],n:hist.length&&hist.indexOf(lp)}:null,mated:over3?ck:-1,win:turn!==pc});
+ placeTip(td);placeMate();
+ if(anim&&!V3&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const el=document.querySelector(`#board [data-s="${anim.t}"] .pc`);
   if(el){const[a,b]=vpos(anim.f),[c,d]=vpos(anim.t),k=100/.88;el.style.zIndex=5;el.style.transform=`translate(${(a-c)*k}%,${(b-d)*k}%)`;el.getBoundingClientRect();el.style.transition='transform .26s cubic-bezier(.2,.7,.3,1)';el.style.transform='translate(0,0)'}}
  anim=null;
- const tr=['moment','drill','drillok','why','whyshow','whyalt'].includes(state);$('bw').className='bw'+(tr?' trn':state==='view'?' vw':'')}
+ const tr=['moment','drill','drillok','why','whyshow','whyalt'].includes(state);$('bw').className='bw'+(V3?' d3':'')+(tr?' trn':state==='view'?' vw':'')}
 const START={p:8,n:2,b:2,r:2,q:1};
 function capsOf(c){const n={p:0,n:0,b:0,r:0,q:0};for(let q=0;q<120;q++){if(q&0x88){q+=7;continue}const x=B[q];if(x&&col(x)===c&&typ(x)!=='k')n[typ(x)]++}
  const o=[];let v=0;for(const t of 'qrbnp'){const k=Math.max(0,START[t]-n[t]);for(let i=0;i<k;i++)o.push(t);v+=k*VAL[t]}return{o,v}}
@@ -809,7 +840,9 @@ const startNew=()=>{if(busy)return setTimeout(startNew,120);clearTimeout(demoT);
 $('goNew').addEventListener('click',()=>{wake();dlg.close();startNew()});
 const setBrd=v=>{document.documentElement.dataset.board=v;$('brd-'+v).checked=true};
 try{const v=localStorage.getItem('chess-board');if(['wood','sea','stone'].includes(v))setBrd(v)}catch(e){}
-document.querySelectorAll('[name=brd]').forEach(r=>r.addEventListener('change',()=>{setBrd(r.value);try{localStorage.setItem('chess-board',r.value)}catch(e){}}));
+document.querySelectorAll('[name=brd]').forEach(r=>r.addEventListener('change',()=>{setBrd(r.value);if(V3)V3.theme(r.value);try{localStorage.setItem('chess-board',r.value)}catch(e){}}));
+document.querySelectorAll('[name=vw]').forEach(r=>r.addEventListener('change',()=>{view3(r.value==='3');try{localStorage.setItem('chess-view',r.value)}catch(e){}}));
+addEventListener('DOMContentLoaded',()=>{let v='3';try{v=localStorage.getItem('chess-view')||'3'}catch(e){}if(v==='3')view3(true);else $('vw-2').checked=true;document.fonts&&document.fonts.ready.then(()=>V3&&V3.refresh())});
 $('sndBtn').addEventListener('click',()=>{snd=!snd;try{localStorage.setItem('chess-sound',snd?'on':'off')}catch(e){}try{if(!snd&&navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}wake();sndUI();tone(false)});sndUI();
 document.querySelectorAll('[name=lvl]').forEach(r=>r.addEventListener('change',()=>{level=r.value;drawTop()}));
 document.querySelectorAll('[name=md]').forEach(r=>r.addEventListener('change',()=>{mode=r.value;$('mdesc').textContent=MDESC[mode];draw()}));
