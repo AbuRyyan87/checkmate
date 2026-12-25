@@ -108,6 +108,11 @@ em[class^=k-]{font:700 13px/1.6 "IBM Plex Sans Arabic",sans-serif;padding:0 7px;
 #c3,#o3{position:absolute;inset:0;width:100%;height:100%}
 #c3{border-radius:14px;touch-action:pan-y;cursor:pointer;outline:0}
 #o3{pointer-events:none;z-index:5}
+#vb{position:absolute;left:8px;bottom:8px;z-index:6;display:flex;gap:6px;direction:rtl}#vb[hidden],#vb [hidden]{display:none}
+#vb button{display:flex;align-items:center;gap:7px;min-height:36px;min-width:36px;justify-content:center;padding:0 9px;border:0;border-radius:10px;background:#06242399;color:#f3efe3;font:600 13px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer;position:relative}
+#vb button::after{content:"";position:absolute;inset:-4px}
+#vb button[aria-pressed=true]{background:var(--amb);color:#2d1f00}
+#vb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #o3 .bdg{top:0;left:0;right:auto;border:0;pointer-events:auto;min-width:24px;height:24px;font-size:12px}
 #o3 .bdg::after{inset:-3px}
 .bw.d3{aspect-ratio:1/.93;padding:0;background:#0a2b2d;border-radius:14px;box-shadow:0 14px 34px #03191880}
@@ -260,7 +265,7 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 .join{grid-column:1/-1;margin:0}.join a{text-decoration:none}
 .note{grid-column:1/-1;font-size:14px;color:#a9c4be;margin:0}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,640px);gap:14px}.panel{flex-basis:auto}.ml{flex:none;max-height:260px;min-height:96px}.anl{min-height:96px}.pcs{grid-template-columns:repeat(2,minmax(0,1fr))}.dec .in{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.bw.d3{width:auto;margin-inline:-12px;border-radius:0}.bw.d3 #c3{border-radius:0}header{padding-block:8px;gap:8px}header p,.hb span{display:none}.hb{padding:0 11px}.hb.nw span{display:inline}a.hb{display:none}.logo{width:40px;height:40px}.wrap{padding-inline:12px}.colR{gap:8px}.av{width:40px;height:40px}.pb .btn{padding:0 11px}.cb{padding:12px 14px 14px}.acts .btn{flex:1 1 auto;padding:0 10px}.pcs{gap:10px}.pcs article{grid-template-columns:minmax(0,1fr);padding:14px;align-items:start;align-content:start}.pcs h3{font-size:19px}.ask .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){#vb span{display:none}.bw.d3{width:auto;margin-inline:-12px;border-radius:0}.bw.d3 #c3{border-radius:0}header{padding-block:8px;gap:8px}header p,.hb span{display:none}.hb{padding:0 11px}.hb.nw span{display:inline}a.hb{display:none}.logo{width:40px;height:40px}.wrap{padding-inline:12px}.colR{gap:8px}.av{width:40px;height:40px}.pb .btn{padding:0 11px}.cb{padding:12px 14px 14px}.acts .btn{flex:1 1 auto;padding:0 10px}.pcs{gap:10px}.pcs article{grid-template-columns:minmax(0,1fr);padding:14px;align-items:start;align-content:start}.pcs h3{font-size:19px}.ask .in{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.evb i,.sq.mated .pc{transition:none}.turn.cpu i,.sq.hint::before{animation:none}}
 </style>
 <script src="board3d.js" defer></script>
@@ -283,7 +288,7 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 <div class="tb"><div class="av" id="avTop"></div><div class="tbn"><b>الكمبيوتر <span id="tbl"></span></b><div class="caps" id="capTop" aria-label="القطع التي أكلها الكمبيوتر"></div></div><span class="turn" id="tbs"><i></i><span id="tbst"></span></span></div>
 <div class="bw" id="bw"><div class="bi">
 <div id="board" role="group" aria-label="رقعة الشطرنج"></div>
-<canvas id="c3" hidden></canvas><div id="o3"></div>
+<canvas id="c3" hidden></canvas><div id="o3"></div><div id="vb" hidden><button type="button" id="vbL" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path id="vbS" d="M8 11V7a4 4 0 0 1 7.600-1.700"/></svg><span>ثبّت الزاوية</span></button><button type="button" id="vbR" aria-label="أرجع الزاوية الأصلية" title="أرجع الزاوية الأصلية" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.500 10a8 8 0 1 1-.4 4"/></svg></button></div>
 <svg id="arr" viewBox="0 0 8 8" aria-hidden="true"></svg>
 <div class="tip2" id="tip" role="dialog" aria-label="شرح النقلة" hidden></div>
 <div class="mtag" id="mtag" hidden></div>
@@ -694,13 +699,16 @@ function coachCard(){
 /* board */
 const vpos=s=>{const r=s>>4,f=s&7;return pc==='w'?[f,r]:[7-f,7-r]};
 /* 3D view: draws the same position. The flat board stays underneath for keyboard and screen readers. */
-let V3=null,mOver='';
+let V3=null,mOver='',vAng=0,vLock=false;
+try{const v=JSON.parse(localStorage.getItem('chess-angle'));if(v){vAng=+v.a||0;vLock=v.l===true}}catch(e){}
+function angleUI(keep){$('vb').hidden=!V3;$('vbL').setAttribute('aria-pressed',vLock);const t=vLock?'الزاوية مثبّتة':'ثبّت الزاوية';$('vbL').querySelector('span').textContent=t;$('vbL').setAttribute('aria-label',t);$('vbL').title=vLock?'اضغط لفك التثبيت':'ثبّت زاوية الرؤية الحالية';$('vbS').setAttribute('d',vLock?'M8 11V7a4 4 0 0 1 8 0v4':'M8 11V7a4 4 0 0 1 7.6-1.7');$('vbR').hidden=vLock||!vAng;if(keep)try{localStorage.setItem('chess-angle',JSON.stringify({a:vAng,l:vLock}))}catch(e){}}
+$('vbL').addEventListener('click',()=>{vLock=!vLock;if(V3)V3.lock(vLock);angleUI(1)});$('vbR').addEventListener('click',()=>{if(V3)V3.reset()});
 const anchor=(s,h)=>{if(!V3){const[x,y]=vpos(s),z=$('board').clientWidth/8;return[(x+.5)*z,(y+.5)*z,z/2]}const c=B[s],[x,y]=V3.px(s,h===undefined?0:c?V3.height(typ(c)):0);return[x,y,0]};
 function sync3(o){if(!V3)return;const bd=[];for(let q=0;q<120;q++){if(q&0x88){q+=7;continue}if(B[q])bd.push([q,col(B[q]),typ(B[q])])}V3.sync({board:bd,me:pc,anim,sel,...o})}
 function view3(on){if(on===!!V3)return;const c=$('c3');
- if(on){if(!window.Board3D)return;$('bw').classList.add('d3');c.hidden=false;try{V3=Board3D.create(c,$('o3'),{theme:document.documentElement.dataset.board||'wood',tap:onSq,sound:chime,onmove:()=>{if(!$('mtag').hidden)placeMate()},lost:()=>{V3=null;flat3();draw()}})}catch(e){V3=null;flat3()}}
+ if(on){if(!window.Board3D)return;$('bw').classList.add('d3');c.hidden=false;try{V3=Board3D.create(c,$('o3'),{theme:document.documentElement.dataset.board||'wood',tap:onSq,sound:chime,angle:vAng,locked:vLock,onview:a=>{vAng=a;angleUI(1)},onmove:()=>{if(!$('mtag').hidden)placeMate()},lost:()=>{V3=null;flat3();angleUI();draw()}})}catch(e){V3=null;flat3()}}
  else{V3.stop();V3=null;flat3()}
- $('vw-'+(V3?3:2)).checked=true;draw()}
+ $('vw-'+(V3?3:2)).checked=true;angleUI();draw()}
 function flat3(){const c=$('c3'),n=c.cloneNode();n.hidden=true;c.replaceWith(n);$('bw').classList.remove('d3')}
 $('o3').addEventListener('click',e=>{if(e.target.closest('.bdg')){wake();tipS=tipS&&tipS.k==='g'?null:{k:'g'};drawBoard()}});
 function arrowSvg(a){
