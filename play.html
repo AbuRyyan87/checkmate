@@ -113,8 +113,8 @@ em[class^=k-]{font:700 13px/1.6 "IBM Plex Sans Arabic",sans-serif;padding:0 7px;
 #vb button::after{content:"";position:absolute;inset:-4px}
 #vb button[aria-pressed=true]{background:var(--amb);color:#2d1f00}
 #vb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#o3 .bdg{top:0;left:0;right:auto;border:0;pointer-events:auto;min-width:24px;height:24px;font-size:12px}
-#o3 .bdg::after{inset:-3px}
+#o3 .bdg{top:0;left:0;right:auto;border:0;pointer-events:auto;min-width:22px;height:22px;font-size:12px}
+#o3 .bdg::after{inset:-1px}
 .bw.d3{aspect-ratio:1/.93;padding:0;background:#0a2b2d;border-radius:14px;box-shadow:0 14px 34px #03191880}
 .bw.d3.trn{box-shadow:0 0 0 4px var(--amb),0 14px 34px #03191880}
 .bw.d3.vw{box-shadow:0 0 0 4px #8fb8ff}
@@ -266,9 +266,21 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 .note{grid-column:1/-1;font-size:14px;color:#a9c4be;margin:0}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,640px);gap:14px}.panel{flex-basis:auto}.ml{flex:none;max-height:260px;min-height:96px}.anl{min-height:96px}.pcs{grid-template-columns:repeat(2,minmax(0,1fr))}.dec .in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){#vb span{display:none}.bw.d3{width:auto;margin-inline:-12px;border-radius:0}.bw.d3 #c3{border-radius:0}header{padding-block:8px;gap:8px}header p,.hb span{display:none}.hb{padding:0 11px}.hb.nw span{display:inline}a.hb{display:none}.logo{width:40px;height:40px}.wrap{padding-inline:12px}.colR{gap:8px}.av{width:40px;height:40px}.pb .btn{padding:0 11px}.cb{padding:12px 14px 14px}.acts .btn{flex:1 1 auto;padding:0 10px}.pcs{gap:10px}.pcs article{grid-template-columns:minmax(0,1fr);padding:14px;align-items:start;align-content:start}.pcs h3{font-size:19px}.ask .in{grid-template-columns:minmax(0,1fr)}}
+/* full screen: the board takes the window; coach, turn and buttons stay in a slim column (or under the board on an upright phone) */
+#fsB svg .b{display:none}html.fs #fsB svg .a{display:none}html.fs #fsB svg .b{display:inline}
+html.fs{overflow:hidden}html.fs header,html.fs .learn,html.fs .dec,html.fs .ask{visibility:hidden}
+html.fs .wrap{--g:12px;--sd:clamp(208px,23vw,360px);position:fixed;inset:0;z-index:40;max-width:none;margin:0;background:var(--sea);padding:var(--g) max(var(--g),env(safe-area-inset-right)) max(var(--g),env(safe-area-inset-bottom)) max(var(--g),env(safe-area-inset-left));grid-template:"b t" auto "b c" auto "b p" minmax(0,1fr) "b m" auto/minmax(0,1fr) var(--sd);gap:var(--g)}
+html.fs .colR,html.fs .colL{display:contents}
+html.fs .tb{grid-area:t;flex-wrap:wrap}html.fs .pb{grid-area:m;flex-wrap:wrap}html.fs .pb .hb{flex:1 1 auto;padding:0 10px}
+html.fs .coach{grid-area:c;overflow:auto;min-height:0;max-height:calc(100dvh - 160px)}html.fs .panel{grid-area:p;min-height:0}html.fs .ml{min-height:0}html.fs .anl{min-height:0;overflow:auto}
+html.fs .bw{grid-area:b;place-self:center;width:min(100vw - var(--sd) - 3*var(--g),100dvh - 2*var(--g))}
+html.fs .bw.d3{place-self:stretch;width:auto;height:100%;min-height:0;aspect-ratio:auto;margin:0;border-radius:14px}html.fs .bw.d3 #c3{border-radius:14px;touch-action:none}
+@media(orientation:landscape){html.fs .tb .tbn{flex:1 0 120px}html.fs .pb .tbn{flex:1 0 calc(100% - 62px)}}
+@media(orientation:landscape) and (max-height:640px){html.fs .wrap{--g:8px;grid-template:"b t" auto "b c" minmax(0,1fr) "b m" auto/minmax(0,1fr) var(--sd)}html.fs .panel,html.fs .av,html.fs .caps,html.fs .ch{display:none}html.fs .coach{align-self:start;max-height:100%}html.fs .coach h2{font-size:19px}html.fs .cb{padding:10px 12px 12px;font-size:15px}html.fs .tb,html.fs .pb{gap:6px}html.fs .pb .tbn{display:none}html.fs .turn{padding:0 10px;font-size:14px}}
+@media(orientation:portrait){html.fs .wrap{grid-template:"t" auto "b" auto "c" minmax(0,1fr) "m" auto/minmax(0,1fr);--g:10px}html.fs .panel{display:none}html.fs .tb,html.fs .pb{flex-wrap:nowrap}html.fs .pb .hb{flex:none}html.fs .coach{align-self:start;max-height:100%}html.fs .bw{width:min(100vw - 2*var(--g),100dvh - 330px)}html.fs .bw.d3{height:min(94vw,100dvh - 330px);margin-inline:calc(-1*var(--g));border-radius:0}html.fs .bw.d3 #c3{border-radius:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.evb i,.sq.mated .pc{transition:none}.turn.cpu i,.sq.hint::before{animation:none}}
 </style>
-<script src="board3d.js?v=b6bab252" defer></script>
+<script src="board3d.js?v=d3f0030a" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -285,7 +297,7 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 </header>
 <main class="wrap">
 <div class="colR">
-<div class="tb"><div class="av" id="avTop"></div><div class="tbn"><b>الكمبيوتر <span id="tbl"></span></b><div class="caps" id="capTop" aria-label="القطع التي أكلها الكمبيوتر"></div></div><span class="turn" id="tbs"><i></i><span id="tbst"></span></span></div>
+<div class="tb"><div class="av" id="avTop"></div><div class="tbn"><b>الكمبيوتر <span id="tbl"></span></b><div class="caps" id="capTop" aria-label="القطع التي أكلها الكمبيوتر"></div></div><span class="turn" id="tbs"><i></i><span id="tbst"></span></span><button class="hb" id="fsB" aria-pressed="false" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path class="b" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button></div>
 <div class="bw" id="bw"><div class="bi">
 <div id="board" role="group" aria-label="رقعة الشطرنج"></div>
 <canvas id="c3" hidden></canvas><div id="o3"></div><div id="vb" hidden><button type="button" id="vbL" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path id="vbS" d="M8 11V7a4 4 0 0 1 7.600-1.700"/></svg><span>ثبّت الزاوية</span></button><button type="button" id="vbR" aria-label="أرجع الزاوية الأصلية" title="أرجع الزاوية الأصلية" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.500 10a8 8 0 1 1-.4 4"/></svg></button></div>
@@ -705,6 +717,15 @@ function coachCard(){
  const c=$('coach');c.className='coach '+cls;$('ctag').innerHTML=tag;$('ctitle').innerHTML=title;$('ctext').innerHTML=text;$('cacts').innerHTML=acts}
 /* board */
 const vpos=s=>{const r=s>>4,f=s&7;return pc==='w'?[f,r]:[7-f,7-r]};
+/* full screen: uses the browser's own mode where it exists (not on iPhone), and fills the window either way */
+let fsN=false;const fsOn=()=>document.documentElement.classList.contains('fs');
+function full(on){if(on===fsOn())return;const R=document.documentElement;R.classList.toggle('fs',on);const b=$('fsB'),t=on?'خروج من ملء الشاشة':'ملء الشاشة';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',t);b.title=t;tipS=null;
+ if(on){if(R.requestFullscreen)R.requestFullscreen().then(()=>{fsN=true;if(!fsOn())document.exitFullscreen()}).catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ drawBoard();if(!on)$('bw').scrollIntoView({block:'nearest'})}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fsN){fsN=false;full(false)}});
+$('fsB').addEventListener('click',()=>full(!fsOn()));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fsOn()&&!document.querySelector('dialog[open]'))full(false)});
+addEventListener('resize',()=>{if(fsOn())drawBoard()});
 /* 3D view: draws the same position. The flat board stays underneath for keyboard and screen readers. */
 let V3=null,mOver='',vAng=0,vTilt=0,vLock=false;
 try{const v=JSON.parse(localStorage.getItem('chess-angle'));if(v){vAng=+v.a||0;vTilt=+v.t||0;vLock=v.l===true}}catch(e){}
@@ -768,13 +789,14 @@ function tipData(){
  return{s:q,h,ar:at.map(x=>({f:x,t:q,c:'#ef4136'}))}}
 function placeTip(d){const el=$('tip'),was=!el.hidden;if(!d){el.hidden=true;return}el.innerHTML=d.h;el.hidden=false;
  const W=el.parentElement.clientWidth,Hb=el.parentElement.clientHeight,[ax,ay]=anchor(d.s);
- el.style.width='';if(innerWidth<=900){/* stacked layout: sits under the board, tail on the piece's column */
+ const fs=fsOn();el.style.width=el.style.maxHeight=el.style.overflowY='';if(fs?innerHeight>=innerWidth:innerWidth<=900){/* stacked layout: sits under the board, tail on the piece's column */
   const pad=(el.closest('.bw').clientWidth-W)/2;el.className='tip2 dn below';el.style.left=-pad+'px';el.style.top=Hb+pad+14+'px';el.style.setProperty('--tx',Math.max(18,Math.min(W-6,ax+pad))-(V3?12:0)+'px');
-  if(!was){const b=el.getBoundingClientRect().bottom+12-innerHeight,t=el.closest('.bw').getBoundingClientRect().top-6;if(b>0||t<0)scrollBy({top:t<0?t:Math.min(b,t),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  if(fs){const r=innerHeight-8-el.getBoundingClientRect().top;if(el.offsetHeight>r){el.style.maxHeight=r+'px';el.style.overflowY='auto'}}else if(!was){const b=el.getBoundingClientRect().bottom+12-innerHeight,t=el.closest('.bw').getBoundingClientRect().top-6;if(b>0||t<0)scrollBy({top:t<0?t:Math.min(b,t),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
   return}
  /* laptop: beside the board, over the coach column, tail on the piece's row */
- const bw=el.closest('.bw').getBoundingClientRect(),bi=el.parentElement.getBoundingClientRect(),cl=document.querySelector('.colL').getBoundingClientRect();
+ const bw=el.closest('.bw').getBoundingClientRect(),bi=el.parentElement.getBoundingClientRect(),cl=document.querySelector(fs?'.coach':'.colL').getBoundingClientRect();
  el.className='tip2 side';el.style.width=cl.width+'px';el.style.left=cl.left-bi.left+'px';
+ if(fs&&el.offsetHeight>bw.height){el.style.maxHeight=bw.height+'px';el.style.overflowY='auto'}
  const hh=el.offsetHeight,cy=ay,top=Math.max(bw.top-bi.top,Math.min(bw.bottom-bi.top-hh,cy-hh/2));
  el.style.top=top+'px';el.style.setProperty('--ty',Math.max(20,Math.min(hh-20,cy-top))+'px')}
 function placeMate(){const el=$('mtag');if(state!=='over'||!over||over.t!=='mate'){el.hidden=true;return}
