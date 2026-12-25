@@ -520,8 +520,20 @@ const pieceSvg=(t,c)=>`<svg class="pc ${c}" viewBox="0 0 100 100" aria-hidden="t
 const pw=l=>(l/100).toFixed(1);
 const mnum=i=>`${Math.floor(i/2)+1}${i%2?'…':'.'}`;
 const he=s=>s.replace(/^تكسب/,'يكسب').replace(/^تأخذ/,'يأخذ').replace('فتخسر','فيخسر').replace(/^تطوّر/,'يطوّر').replace(/^تضع/,'يضع').replace(/^تهدد/,'يهدد').replace(/^تترك/,'يترك').replace('يُفقدك','يُفقده');
-function tone(cap){if(!snd||!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cap?900:1400;o.type='triangle';o.frequency.setValueAtTime(cap?210:300,t);o.frequency.exponentialRampToValueAtTime(cap?60:120,t+.09);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(cap?.6:.4,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)}catch(e){}}
-function wake(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+// Wooden knock: a short filtered click plus a body tone, pitched so phone speakers can reproduce it.
+function knock(c,out,t,cap){const hit=(at,f0,f1,v)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+.07);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+.003);g.gain.exponentialRampToValueAtTime(.0001,at+.13);o.connect(g).connect(out);o.start(at);o.stop(at+.14);
+ const n=Math.floor(c.sampleRate*.03),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;const s=c.createBufferSource(),q=c.createBiquadFilter(),h=c.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=1900;q.Q.value=.8;h.gain.value=v;s.connect(q).connect(h).connect(out);s.start(at)};
+ if(cap){hit(t,900,420,.62);hit(t+.055,640,300,.56)}else hit(t,760,380,.7)}
+function tone(cap){if(!snd||!ac)return;const c=ac,at=Date.now(),play=()=>{if(c.state==='running'&&Date.now()-at<500)try{knock(c,c.destination,c.currentTime+.005,cap)}catch(e){}};if(c.state==='running')play();else try{c.resume().then(play,()=>{})}catch(e){}}
+// Called on every tap. iOS stops the audio engine after a call, a lock or an app switch, so resume it, and rebuild it if it stays stopped.
+let acTry=0;
+function wake(){if(!snd)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(ac&&ac.state!=='running'&&acTry&&Date.now()-acTry>600){ac.close().catch(()=>{});ac=null}
+ if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+ if(ac.state==='running')acTry=0;else{if(!acTry)acTry=Date.now();ac.resume().then(()=>{acTry=0},()=>{})}}catch(e){ac=null}}
+document.addEventListener('click',wake,true);
+function sndUI(){$('sndW').style.display=snd?'':'none';$('sndX').style.display=snd?'none':'';$('sndBtn').setAttribute('aria-pressed',snd)}
+try{snd=localStorage.getItem('chess-sound')!=='off'}catch(e){}
 function restoreCopy(s){restore({B:s.B.slice(),turn:s.turn,cr:s.cr,ep:s.ep,half:s.half,K:{w:s.K.w,b:s.K.b},U:s.U.slice()})}
 function tempMake(m){make(m);temp.push(m);anim=m;tone(!!m.c)}
 function cleanupTemp(){while(temp.length)unmake(temp.pop());anim=null}
@@ -798,7 +810,7 @@ $('goNew').addEventListener('click',()=>{wake();dlg.close();startNew()});
 const setBrd=v=>{document.documentElement.dataset.board=v;$('brd-'+v).checked=true};
 try{const v=localStorage.getItem('chess-board');if(['wood','sea','stone'].includes(v))setBrd(v)}catch(e){}
 document.querySelectorAll('[name=brd]').forEach(r=>r.addEventListener('change',()=>{setBrd(r.value);try{localStorage.setItem('chess-board',r.value)}catch(e){}}));
-$('sndBtn').addEventListener('click',()=>{wake();snd=!snd;$('sndW').style.display=snd?'':'none';$('sndX').style.display=snd?'none':'';$('sndBtn').setAttribute('aria-pressed',snd);tone(false)});
+$('sndBtn').addEventListener('click',()=>{snd=!snd;try{localStorage.setItem('chess-sound',snd?'on':'off')}catch(e){}try{if(!snd&&navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}wake();sndUI();tone(false)});sndUI();
 document.querySelectorAll('[name=lvl]').forEach(r=>r.addEventListener('change',()=>{level=r.value;drawTop()}));
 document.querySelectorAll('[name=md]').forEach(r=>r.addEventListener('change',()=>{mode=r.value;$('mdesc').textContent=MDESC[mode];draw()}));
 document.addEventListener('keydown',e=>{if(state==='view'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){viewAt(viewIdx+((e.key==='ArrowRight')===(document.dir!=='rtl')?1:-1))}});
