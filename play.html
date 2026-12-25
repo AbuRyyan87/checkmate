@@ -280,7 +280,7 @@ html.fs .bw.d3{place-self:stretch;width:auto;height:100%;min-height:0;aspect-rat
 @media(orientation:portrait){html.fs .wrap{grid-template:"t" auto "b" auto "c" minmax(0,1fr) "m" auto/minmax(0,1fr);--g:10px}html.fs .panel{display:none}html.fs .tb,html.fs .pb{flex-wrap:nowrap}html.fs .pb .hb{flex:none}html.fs .coach{align-self:start;max-height:100%}html.fs .bw{width:min(100vw - 2*var(--g),100dvh - 330px)}html.fs .bw.d3{height:min(94vw,100dvh - 330px);margin-inline:calc(-1*var(--g));border-radius:0}html.fs .bw.d3 #c3{border-radius:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.evb i,.sq.mated .pc{transition:none}.turn.cpu i,.sq.hint::before{animation:none}}
 </style>
-<script src="board3d.js?v=d3f0030a" defer></script>
+<script src="board3d.js?v=a7e323cd" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -574,7 +574,7 @@ function restoreCopy(s){restore({B:s.B.slice(),turn:s.turn,cr:s.cr,ep:s.ep,half:
 function tempMake(m){make(m);temp.push(m);anim=m;tone(!!m.c)}
 function cleanupTemp(){while(temp.length)unmake(temp.pop());anim=null}
 /* engine facts the coach is allowed to say */
-function refOf(m){make(m);let r=null;const lm=legal();if(lm.length){const t=think(lm,3,300);if(t&&t.m){const x=t.m;r={m:x,san:san(x,lm),cap:x.c?typ(x.c):null,sq:x.t};make(x);r.mate=inCheck()&&!legal().length;unmake(x)}}unmake(m);return r}
+function refOf(m){make(m);let r=null;const lm=legal();if(lm.length){const t=think(lm,3,160);if(t&&t.m){const x=t.m;r={m:x,san:san(x,lm),cap:x.c?typ(x.c):null,sq:x.t};make(x);r.mate=inCheck()&&!legal().length;unmake(x)}}unmake(m);return r}
 function assess(m,AA){
  const best=AA[0],e=AA.find(x=>same(x.m,m))||AA[AA.length-1],isB=same(best.m,m),loss=isB?0:Math.max(0,best.s-e.s),ms=legal();
  const r={loss,grade:GR.find(x=>loss<=x.max).k,san:san(m,ms),best:best.m,bestSan:san(best.m,ms),bs:best.s,es:e.s,kind:null,ref:null,why:features(m).g[0]||'',bestWhy:features(best.m).g};
@@ -593,12 +593,23 @@ function playerMoveLive(m,noMoment){
  const e={m,san:r.san,by:'p',grade:r.grade,r,pos:pre,A:AA};hist.push(e);
  if(mode==='guided'&&!noMoment&&r.kind&&legal().length){mo={e,post:false,applied:true};state='moment';tries=0;hintStep=0;arrows=[];busy=false;draw();return}
  goComputer()}
-function goComputer(){tipS=null;state='cpu';busy=true;arrows=[];hintStep=0;draw();setTimeout(()=>{const ms=legal();if(!ms.length){startTurn();return}const m=compChoose(),s=san(m,ms);make(m);keys.push(key());anim=m;tone(!!m.c);hist.push({m,san:s,by:'c'});startTurn()},V3?680:450)}
+/* The engine thinks in a background worker so the board never stops moving. Without one, it waits for the board to settle. */
+let EW=null,ewId=0,turnNo=0;const ewWait=new Map(),pause=t=>new Promise(r=>setTimeout(r,t));
+const ewFail=()=>{EW=false;for(const f of ewWait.values())f(null);ewWait.clear()};
+function ewStart(){if(EW!==null)return;try{EW=new Worker('engine.js?v=3532ab21');EW.onmessage=e=>{const f=ewWait.get(e.data.id);ewWait.delete(e.data.id);f&&f(e.data.res)};EW.onerror=e=>{e.preventDefault&&e.preventDefault();ewFail()}}catch(e){EW=false}}
+async function brain(job){
+ ewStart();const pos=snap(),k=key();let res=null;
+ if(EW)res=await new Promise(ok=>{const id=++ewId,t=setTimeout(()=>{if(ewWait.has(id)){try{EW.terminate()}catch(e){}ewFail()}},6000);ewWait.set(id,r=>{clearTimeout(t);ok(r)});EW.postMessage({id,job,pos:{...pos,U:[]},lv:level})});
+ if(!res){for(let i=0;i<40&&(i<2||V3&&V3.moving());i++)await pause(60);if(key()!==k)return null;res=job==='move'?compChoose():analyse(3)}
+ return res}
+function goComputer(){tipS=null;state='cpu';busy=true;arrows=[];hintStep=0;draw();const no=++turnNo;
+ Promise.all([legal().length?brain('move'):null,pause(V3?680:450)]).then(([w])=>{if(no!==turnNo||state!=='cpu')return;const ms=legal(),m=w&&ms.find(x=>same(x,w))||ms[0];if(!m){startTurn();return}const s=san(m,ms);make(m);keys.push(key());anim=m;tone(!!m.c);hist.push({m,san:s,by:'c'});startTurn()})}
 function startTurn(){
  tipS=null;legalNow=legal();over=gameOver();hintStep=0;arrows=[];sel=null;
- if(over){state='over';busy=false;A=null;draw();return}
+ if(over){turnNo++;state='over';busy=false;A=null;draw();return}
  if(turn!==pc){goComputer();return}
- state='idle';busy=true;A=null;draw();setTimeout(()=>{A=analyse(3);busy=false;draw()},V3?640:180)}
+ state='idle';busy=true;A=null;draw();const no=++turnNo,k=key();
+ Promise.all([brain('look'),pause(V3?420:180)]).then(([w])=>{if(no!==turnNo||state!=='idle'||key()!==k)return;A=w||analyse(3);busy=false;draw()})}
 function toPre(){clearTimeout(demoT);cleanupTemp();if(mo.post)restoreCopy(mo.e.pos);else if(mo.applied){hist.pop();unmake(mo.e.m);keys.pop();mo.applied=false}A=mo.e.A;legalNow=legal();sel=null}
 function retry(){toPre();state='drill';hintStep=0;mo.fail=null;mo.try=null;arrows=[];draw()}
 function onDrillMove(m){
@@ -854,7 +865,7 @@ function fillAnalysis(){
  <span class="lbl2">أفضل البدائل</span><ol class="alts">${res.slice(0,3).map(x=>`<li>${bd(san(x.m,lm))}<span>${fe(x.s)}</span></li>`).join('')}</ol>
  <span class="lbl2">تسلسل النقلات المتوقع</span><div class="pv">${line.join('  ')}</div>`}
 const save=()=>{if(state!=='idle'&&state!=='over'&&state!=='cpu')return;try{state==='over'?localStorage.removeItem('chess-match'):localStorage.setItem('chess-match',JSON.stringify(matchData()))}catch(e){}};
-function draw(){save();drawBoard();drawTop();coachCard();drawMoves();clearTimeout(anlT);anlT=setTimeout(fillAnalysis,60)}
+function draw(){save();drawBoard();drawTop();coachCard();drawMoves();clearTimeout(anlT);const later=()=>{anlT=setTimeout(()=>V3&&V3.moving()?later():fillAnalysis(),80)};later()}
 /* input */
 function onSq(s){
  wake();const can=(state==='idle'&&!busy&&turn===pc)||state==='drill';if(!can)return;
